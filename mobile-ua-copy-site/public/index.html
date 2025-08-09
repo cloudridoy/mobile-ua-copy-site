@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>মোবাইল User-Agent দেখান & কপি করুন</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:900px;margin:24px auto;padding:16px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06);padding:16px;margin-bottom:12px}
+    pre{background:#f6f6f8;border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+    button{padding:8px 12px;border-radius:8px;border:1px solid #ddd;background:#f8f8f8;cursor:pointer}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .badge{background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-weight:600}
+    small{color:#666}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="badge">Mobile UA</div>
+      <h1 style="margin:0;font-size:1.2rem">মোবাইল User-Agent দেখাও & কপি করো</h1>
+    </div>
+    <div><small>লাইটওয়েট স্ট্যাটিক পেজ — Vercel এ Deploy করুন</small></div>
+  </header>
+
+  <div class="card">
+    <div><strong>সময়:</strong> <span id="ts">—</span></div>
+    <div><strong>মোবাইল সনাক্ত:</strong> <span id="isMobile">—</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <strong>navigator.userAgent</strong>
+      <div><button id="copyUaBtn">Copy</button></div>
+    </div>
+    <pre id="ua">Loading...</pre>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <strong>navigator.userAgentData (if available)</strong>
+      <div><button id="copyUaDataBtn">Copy</button></div>
+    </div>
+    <pre id="uadata">—</pre>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <strong>Full JSON (for copy)</strong>
+      <div><button id="copyAllBtn">Copy All</button></div>
+    </div>
+    <pre id="alljson">—</pre>
+  </div>
+
+  <script>
+    function setText(id, txt){ document.getElementById(id).innerText = txt; }
+    function copyText(txt){
+      if(!txt) return alert('কপি করার জন্য কিছু নেই');
+      navigator.clipboard.writeText(txt).then(()=>{ alert('Copied to clipboard'); }).catch(()=>{ prompt('Copy this text manually:', txt); });
+    }
+
+    (function(){
+      const ua = navigator.userAgent || '—';
+      const ts = new Date().toLocaleString();
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? 'Yes' : 'No';
+
+      setText('ts', ts);
+      setText('isMobile', isMobile);
+      setText('ua', ua);
+
+      // userAgentData
+      if(navigator.userAgentData){
+        try{
+          const brands = navigator.userAgentData.brands || navigator.userAgentData.uaList || [];
+          const platform = navigator.userAgentData.platform || null;
+          const mobile = navigator.userAgentData.mobile || false;
+          const uad = {brands, platform, mobile};
+          const uadText = JSON.stringify(uad, null, 2);
+          setText('uadata', uadText);
+          setText('alljson', JSON.stringify({timestamp: ts, ua, uad}, null, 2));
+        }catch(e){
+          setText('uadata', 'Error reading userAgentData: ' + e.message);
+          setText('alljson', JSON.stringify({timestamp: ts, ua}, null, 2));
+        }
+      } else {
+        setText('uadata', 'Not supported by this browser.');
+        setText('alljson', JSON.stringify({timestamp: ts, ua}, null, 2));
+      }
+
+      document.getElementById('copyUaBtn').addEventListener('click', ()=> copyText(ua));
+      document.getElementById('copyUaDataBtn').addEventListener('click', ()=> copyText(document.getElementById('uadata').innerText));
+      document.getElementById('copyAllBtn').addEventListener('click', ()=> copyText(document.getElementById('alljson').innerText));
+    })();
+  </script>
+</body>
+</html>
